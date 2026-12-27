@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/SchemaStore/schemastore/refs/heads/master/src/schemas/json/github-workflow.json
+
+name: Release
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Package
+        run: |
+          cd custom_components/parcel_tracker
+          zip -r ../../parcel_tracker.zip *
+      - name: Create Github Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: parcel_tracker.zip
+          fail_on_unmatched_files: true
